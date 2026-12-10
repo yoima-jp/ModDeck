@@ -423,6 +423,12 @@ public final class ModListScreen extends Screen {
         int y = 119;
         for (ConfigDefinition definition : filteredDefinitions()) {
             if (mouseX >= MARGIN && mouseX < MARGIN + sidebarWidth && mouseY >= y && mouseY < y + 42) {
+                // init() re-resolves an open list editor by category/option ID so a refreshed
+                // definition keeps it. Another mod can reuse the same IDs, so close the editor
+                // explicitly when the player switches mods instead of letting it reattach.
+                editingList = null;
+                editingListCategory = null;
+                listEditorPane = null;
                 selected = definition;
                 activeCategory = 0;
                 optionQuery = "";
