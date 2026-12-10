@@ -35,10 +35,11 @@ public final class OptionResetWidget extends AbstractWidget {
         onReset.run();
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         if (!visible) return;
         DeckTheme.roundedRect(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD);
+                (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD);
         DeckIcons.draw(graphics, DeckIcons.Icon.RESET, getX() + 4, getY() + 4, 14, DeckTheme.TEXT_SECONDARY);
     }
 

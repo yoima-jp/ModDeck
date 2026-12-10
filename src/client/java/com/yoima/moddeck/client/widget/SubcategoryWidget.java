@@ -24,9 +24,10 @@ public final class SubcategoryWidget extends AbstractWidget {
         onChanged.run();
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
+                (isHovered() || isFocused()) ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
         graphics.text(DeckFonts.ui(), option.displayNameText().component(), getX() + 10, getY() + 10,
                 DeckTheme.TEXT, false);
         DeckIcons.draw(graphics, option.draftValue() ? DeckIcons.Icon.CHEVRON_UP : DeckIcons.Icon.CHEVRON_DOWN,

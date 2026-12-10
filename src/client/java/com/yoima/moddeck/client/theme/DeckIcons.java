@@ -1,7 +1,7 @@
 package com.yoima.moddeck.client.theme;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Lucide SVG icons rendered through 64px textures because Minecraft does not decode SVGs. */
@@ -36,7 +36,7 @@ public final class DeckIcons {
     public static void draw(GuiGraphicsExtractor graphics, Icon icon, int x, int y, int size, int color) {
         // Destination size and source region are separate in this overload. Always sample the
         // complete 64px raster generated from the SVG, then scale it to the requested UI size.
-        graphics.blit(RenderPipelines.GUI_TEXTURED, icon.texture, x, y, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, icon.texture, x, y, 0, 0,
                 size, size, 64, 64, 64, 64, color);
     }
 }

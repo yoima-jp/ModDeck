@@ -41,10 +41,10 @@ public final class PresetSelectorWidget extends AbstractWidget implements Expand
         return false;
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                                       float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                expanded || isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER,
+                expanded || isHovered() || isFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER,
                 DeckTheme.PANEL_RAISED);
         var font = DeckFonts.ui();
         graphics.text(font, fitted(getMessage().getString(), getWidth() - 35),

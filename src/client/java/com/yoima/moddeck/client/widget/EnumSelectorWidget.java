@@ -42,9 +42,10 @@ public final class EnumSelectorWidget extends AbstractWidget implements Expandab
         return false;
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                expanded || isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
+                expanded || isHovered() || isFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
         var font = DeckFonts.ui();
         graphics.text(font, enumLabel(option.draftValue()), getX() + 12, getY() + 10, DeckTheme.TEXT, false);
         DeckIcons.draw(graphics, expanded ? DeckIcons.Icon.CHEVRON_UP : DeckIcons.Icon.CHEVRON_DOWN,

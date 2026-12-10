@@ -26,13 +26,14 @@ public final class DeckButton extends AbstractWidget {
         action.run();
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         int fill = switch (style) {
-            case PRIMARY -> isHoveredOrFocused() ? 0xFF967CF0 : DeckTheme.ACCENT_DARK;
-            case SECONDARY -> isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
-            case BACK -> isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
-            case ICON -> isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD;
-            case THEME -> isHoveredOrFocused() ? DeckTheme.PANEL_RAISED : DeckTheme.BACKGROUND_TOP;
+            case PRIMARY -> (isHovered() || isFocused()) ? 0xFF967CF0 : DeckTheme.ACCENT_DARK;
+            case SECONDARY -> (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
+            case BACK -> (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
+            case ICON -> (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD;
+            case THEME -> (isHovered() || isFocused()) ? DeckTheme.PANEL_RAISED : DeckTheme.BACKGROUND_TOP;
         };
         if (style == Style.THEME) {
             DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5, DeckTheme.DIVIDER, fill);

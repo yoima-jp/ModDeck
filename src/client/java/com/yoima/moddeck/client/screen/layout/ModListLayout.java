@@ -40,10 +40,10 @@ public final class ModListLayout {
         static FontMetrics fixed(int charWidth) {
             return new FontMetrics() {
                 @Override public int width(FormattedText text) {
-                    return text.getString().length() * charWidth;
+                    return text.getString(Integer.MAX_VALUE).length() * charWidth;
                 }
                 @Override public List<FormattedCharSequence> split(FormattedText text, int maxWidth) {
-                    String value = text.getString();
+                    String value = text.getString(Integer.MAX_VALUE);
                     int charsPerLine = Math.max(1, maxWidth / charWidth);
                     List<FormattedCharSequence> lines = new ArrayList<>();
                     for (int i = 0; i < value.length(); i += charsPerLine) {

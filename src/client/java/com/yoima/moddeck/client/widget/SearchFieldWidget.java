@@ -27,7 +27,7 @@ public final class SearchFieldWidget extends EditBox {
         setBordered(false);
         setTextShadow(false);
         setMaxLength(80);
-        // Minecraft 26.3 renders EditBox hints through an overload that always enables a text
+        // Minecraft 26.4 renders EditBox hints through an overload that always enables a text
         // shadow. That shadow looks like duplicated text on the light palette, so keep the
         // native hint empty and draw the same accessible message ourselves without a shadow.
         setHint(Component.empty());
@@ -37,10 +37,11 @@ public final class SearchFieldWidget extends EditBox {
         setResponder(responder);
     }
 
-    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 6,
                 isFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER,
-                isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED);
+                (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED);
         // The custom border requires an unbordered EditBox. Shift its complete text layer so
         // entered text, selection, cursor, and hint share the same centered baseline.
         graphics.pose().pushMatrix();
@@ -48,7 +49,7 @@ public final class SearchFieldWidget extends EditBox {
         // EditBox keeps this flag as mutable widget state. Re-assert it at render time so a
         // theme/widget refresh cannot restore vanilla's black text shadow in the search field.
         setTextShadow(false);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
         graphics.pose().popMatrix();
         if (getValue().isEmpty() && !isFocused()) {
             graphics.text(uiFont, hint, getX() + TEXT_INSET,

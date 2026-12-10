@@ -69,11 +69,12 @@ public final class ColorFieldWidget extends AbstractWidget implements Expandable
         return true;
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         int swatch = option.alpha() ? option.draftValue() : 0xFF000000 | option.draftValue();
         DeckTheme.roundedRect(graphics, getX(), getY() + 4, 20, 20, 4, swatch);
         DeckTheme.border(graphics, getX() + 26, getY(), getWidth() - 26, getHeight(), 5,
-                expanded || isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
+                expanded || isHovered() || isFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
         graphics.text(DeckFonts.ui(), "#" + option.draftHexValue(), getX() + 38, getY() + 10, DeckTheme.TEXT, false);
     }
 
