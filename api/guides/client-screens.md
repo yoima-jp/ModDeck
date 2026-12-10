@@ -8,7 +8,7 @@ environment:
   - client
 related_packages:
   - com.yoima.moddeck.api
-last_verified_commit: "4790b77de8b5c728d89099e1ac7637c4b99f1b29"
+last_verified_commit: "edb708c05258f218a05a9044b1fd63eda01a77e1"
 ---
 
 # Client Screens
@@ -75,9 +75,26 @@ public final class MyModClientSettings {
 }
 ```
 
+## Refreshing an open screen
+
+When runtime state changes the available options, build a new definition, register it with
+`registerOrReplace`, then ask ModDeck to refresh the screen:
+
+```java
+ConfigScreenApi.registerOrReplace(newDefinition);
+boolean refreshedOrScheduled = ModDeckApi.refreshConfigScreen("mymod");
+```
+
+The refresh applies only while the active screen is the ModDeck config screen for `mymod`. On the
+render thread, it returns `false` and does nothing if that screen is not active. A successful refresh
+keeps the current screen and its parent, search query, category (when that category still exists),
+and scroll position. It returns `true` when it refreshes immediately or schedules the refresh. Calls
+from outside the render thread queue a check with `Minecraft.getInstance().execute(...)`; in that
+case, `true` means the work was queued, and the screen must still match when the queued task runs.
+
 ## How it works
 
-`ModDeckApi` provides four methods:
+`ModDeckApi` provides five methods:
 
 | Method | Returns | Effect |
 | --- | --- | --- |
@@ -85,6 +102,7 @@ public final class MyModClientSettings {
 | `createConfigScreen(ConfigRoute route, Screen parent)` | `Screen` | Same, but resolves by route. |
 | `openConfigScreen(String modId, Screen parent)` | `void` | Creates the screen and immediately sets it as active via `Minecraft.getInstance().setScreenAndShow(...)`. |
 | `openConfigScreen(ConfigRoute route, Screen parent)` | `void` | Same, but resolves by route. |
+| `refreshConfigScreen(String modId)` | `boolean` | Refreshes the currently open ModDeck config screen for the mod, or queues a refresh from another thread. |
 
 ### ConfigRoute
 

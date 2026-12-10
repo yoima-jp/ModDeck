@@ -28,4 +28,29 @@ public final class ModDeckApi {
     public static void openConfigScreen(ConfigRoute route, Screen parentScreen) {
         Minecraft.getInstance().setScreenAndShow(createConfigScreen(route, parentScreen));
     }
+
+    /**
+     * Refreshes the currently open Mod Deck config screen after its definition is replaced, for
+     * example with {@code ConfigScreenApi.registerOrReplace(newDefinition)}. Call this after
+     * registering the replacement to rebuild the selected screen in place while preserving its
+     * parent and compatible UI state.
+     *
+     * <p>If called off the client render thread, the refresh is scheduled and this method returns
+     * {@code true} to indicate that it was scheduled. On the render thread it returns {@code true}
+     * only when the matching Mod Deck screen was refreshed.
+     *
+     * @param modId the mod whose currently open config screen should be refreshed
+     * @return whether the screen was refreshed or the refresh was scheduled
+     * @throws NullPointerException if {@code modId} is {@code null}
+     */
+    public static boolean refreshConfigScreen(String modId) {
+        String id = Objects.requireNonNull(modId, "modId");
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.isSameThread()) {
+            minecraft.execute(() -> refreshConfigScreen(id));
+            return true;
+        }
+        Screen screen = minecraft.gui.screen();
+        return screen instanceof ModListScreen modListScreen && modListScreen.refreshIfShowing(id);
+    }
 }

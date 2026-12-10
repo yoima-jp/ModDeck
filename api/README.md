@@ -30,6 +30,7 @@ The public API lives under `com.yoima.moddeck.api`. Minecraft client classes are
 | Define named presets that users can apply | [Presets Guide](guides/presets.md) | `ConfigPreset.Builder`, `ConfigDefinition.applyPreset` |
 | Persist, load, or replace the storage backend | [Saving and Loading](guides/saving-and-loading.md) | `ConfigStorage`, `JsonConfigStorage`, `ConfigScreenApi.useStorage` |
 | Open a config screen from client code or Mod Menu | [Client Screens](guides/client-screens.md) | `ModDeckApi`, `ConfigRoute` |
+| Refresh an open config screen after replacing its definition | [Refreshing an open screen](guides/client-screens.md#refreshing-an-open-screen) | `ConfigScreenApi.registerOrReplace`, `ModDeckApi.refreshConfigScreen` |
 | Create a custom option type with its own widget | [Custom Options](guides/custom-options.md) | `ConfigOption<T>`, `OptionWidgetRegistry`, `ValueCodec` |
 | Understand when draft values change, when saves happen, and what callbacks fire | [Lifecycle](concepts/lifecycle.md) | `ConfigOption`, `ConfigDefinition` |
 | Understand the boundary between Common code and Client-only code | [Client/Common Boundary](concepts/client-common-boundary.md) | Source sets, `ModDeckApi`, `OptionWidgetRegistry` |

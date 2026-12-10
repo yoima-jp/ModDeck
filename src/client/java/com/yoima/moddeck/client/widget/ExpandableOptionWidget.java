@@ -8,6 +8,8 @@ public interface ExpandableOptionWidget {
     void collapseIfOutside(double mouseX, double mouseY);
     void setPopupViewport(int top, int bottom);
     boolean isExpanded();
+    /** Restores the open state when the owning option survives a screen rebuild. */
+    default void setExpanded(boolean expanded) {}
     void extractPopupRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta);
     default boolean handleExpandedDrag(double mouseX, double mouseY) { return false; }
     default void handleExpandedRelease() {}

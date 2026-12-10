@@ -9,7 +9,7 @@ environment:
 related_packages:
   - com.yoima.moddeck.api
   - com.yoima.moddeck.client.widget
-last_verified_commit: "4790b77de8b5c728d89099e1ac7637c4b99f1b29"
+last_verified_commit: "edb708c05258f218a05a9044b1fd63eda01a77e1"
 ---
 
 # Client API Reference
@@ -52,6 +52,18 @@ Same failure conditions as `createConfigScreen(String, Screen)`.
 Creates the screen by route and immediately sets it as active.
 
 Same failure conditions as `createConfigScreen(ConfigRoute, Screen)`.
+
+#### `static boolean refreshConfigScreen(String modId)`
+
+Refreshes the active ModDeck config screen in place if it is currently showing the definition for
+`modId`. The screen re-resolves the registered definition and keeps its parent, search query,
+current category when that category still exists, and scroll position. On the render thread, if
+another screen or another mod's config is active, it does nothing and returns `false`.
+
+Returns `true` when the screen is refreshed immediately or when a refresh is scheduled from another
+thread. Calls outside the render thread queue the check and refresh through
+`Minecraft.getInstance().execute(...)`. A `true` result in that case means the task was queued; the
+active screen must still match when the task runs. Throws `NullPointerException` if `modId` is null.
 
 ---
 
