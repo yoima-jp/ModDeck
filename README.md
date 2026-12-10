@@ -26,7 +26,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    implementation 'maven.modrinth:mod-deck:0.1.0'
+    implementation 'maven.modrinth:mod-deck:0.2.0'
 }
 ```
 
@@ -56,7 +56,7 @@ includeBuild('../ModDeck') {
 }
 ```
 
-Keep the `implementation 'maven.modrinth:mod-deck:0.1.0'` line in `build.gradle`; the composite build substitutes it with the local project so the published and local workflows share one coordinate.
+Keep the `implementation 'maven.modrinth:mod-deck:0.2.0'` line in `build.gradle`; the composite build substitutes it with the local project so the published and local workflows share one coordinate.
 
 ## Minimal registration
 

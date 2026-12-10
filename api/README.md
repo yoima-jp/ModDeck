@@ -72,7 +72,7 @@ ConfigScreenApi.register(
 - Fabric API 0.169.3+26.4 or newer
 - Java 25
 
-ModDeck is published on the Modrinth Maven repository (`https://api.modrinth.com/maven`). Add it to your `build.gradle` as `implementation 'maven.modrinth:mod-deck:0.1.0'` (standard `implementation`, never `modImplementation`, because this is a non-obfuscated Fabric 26.4 project) and declare `moddeck` as a dependency in your `fabric.mod.json`. See [Getting Started](guides/getting-started.md) for the full setup.
+ModDeck is published on the Modrinth Maven repository (`https://api.modrinth.com/maven`). Add it to your `build.gradle` as `implementation 'maven.modrinth:mod-deck:0.2.0'` (standard `implementation`, never `modImplementation`, because this is a non-obfuscated Fabric 26.4 project) and declare `moddeck` as a dependency in your `fabric.mod.json`. See [Getting Started](guides/getting-started.md) for the full setup.
 
 ## For AI agents
 

@@ -46,7 +46,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    implementation 'maven.modrinth:mod-deck:0.1.0'
+    implementation 'maven.modrinth:mod-deck:0.2.0'
 }
 ```
 
