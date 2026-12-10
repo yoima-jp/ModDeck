@@ -78,6 +78,11 @@ public final class SelectorWidget<T> extends AbstractWidget implements Expandabl
 
     @Override public boolean isExpanded() { return expanded; }
 
+    @Override public void setExpanded(boolean expanded) {
+        this.expanded = expanded;
+        if (!expanded) draggingScrollbar = false;
+    }
+
     @Override public boolean handleExpandedClick(double mouseX, double mouseY) {
         if (!expanded) return false;
         int menuY = menuY();

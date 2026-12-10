@@ -334,6 +334,18 @@ public final class ColorFieldWidget extends AbstractWidget implements Expandable
     @Override public void setPopupViewport(int top, int bottom) { viewportTop = top; viewportBottom = bottom; }
     @Override public boolean isExpanded() { return expanded; }
 
+    @Override public void setExpanded(boolean expanded) {
+        this.expanded = expanded;
+        if (!expanded) {
+            dragMode = 0;
+            editingChannel = -1;
+            editingBuffer = "";
+            editingHex = false;
+            hexBuffer = "";
+            hexReplaceOnType = false;
+        }
+    }
+
     private int popupX() { return Math.max(6, getRight() - POPUP_WIDTH); }
 
     private int popupY() {

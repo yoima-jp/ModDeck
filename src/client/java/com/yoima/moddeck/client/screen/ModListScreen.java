@@ -41,6 +41,8 @@ public final class ModListScreen extends Screen {
     private static final int CATEGORY_ARROW_GAP = 8;
     private static final int CATEGORY_TAB_HORIZONTAL_PADDING = 16;
     private static final int CATEGORY_TAB_MIN_WIDTH = 48;
+    // Option IDs are scoped to a category, so both IDs identify a popup target safely.
+    private record OptionIdentity(String categoryId, String optionId) {}
     private final Screen parent;
     private final String initialModId;
     private final Font uiFont = DeckFonts.ui();
@@ -95,8 +97,19 @@ public final class ModListScreen extends Screen {
     }
 
     @Override protected void init() {
+        OptionIdentity expandedOption = expandedOption();
+        String previousModId = selected == null ? null : selected.modId();
+        String previousCategoryId = selected == null || selected.categories().isEmpty() ? null
+                : selected.categories().get(Math.max(0, Math.min(activeCategory, selected.categories().size() - 1))).id();
+        String editingCategoryId = editingListCategory == null ? null : editingListCategory.id();
+        String editingOptionId = editingList == null ? null : editingList.id();
+        ListEditorPane previousListEditorPane = listEditorPane;
         pendingWidgetRebuild = false;
+        hoveredOption = null;
         optionWidgets.clear();
+        renderedOptions = List.of();
+        renderedRowHeights = List.of();
+        renderedOptionIds = List.of();
         // Minecraft's automatic GUI scale can leave only 480 logical pixels on a 1920px-wide
         // display. A fixed virtual canvas preserves the reference layout without changing the
         // user's global GUI-scale preference; pointer events are transformed by the same factor.
@@ -109,11 +122,46 @@ public final class ModListScreen extends Screen {
         renderedLanguage = Language.getInstance();
         definitions = ConfigRegistry.getAll();
         if (!initialSelectionApplied && initialModId != null) {
-            selected = ConfigRegistry.get(initialModId).orElse(null);
+            previousModId = initialModId;
             initialSelectionApplied = true;
         }
-        if (selected == null || definitions.stream().noneMatch(definition -> definition == selected)) {
+        // Re-resolve by mod ID so replacing a definition doesn't make a resize or widget rebuild
+        // appear to have lost the selected mod simply because the new instance has a new identity.
+        String requestedModId = previousModId;
+        selected = requestedModId == null ? null : definitions.stream()
+                .filter(definition -> definition.modId().equals(requestedModId)).findFirst().orElse(null);
+        boolean sameModSelected = selected != null && selected.modId().equals(requestedModId);
+        if (selected == null) {
             selected = definitions.isEmpty() ? null : definitions.getFirst();
+        }
+        if (!sameModSelected) scrollOffset = 0;
+        if (sameModSelected && previousCategoryId != null) {
+            activeCategory = selected.categories().stream()
+                    .map(ConfigCategory::id).toList().indexOf(previousCategoryId);
+            if (activeCategory < 0) activeCategory = 0;
+        } else {
+            activeCategory = 0;
+        }
+        if (selected == null) activeCategory = 0;
+
+        if (editingOptionId != null && sameModSelected) {
+            ConfigCategory category = selected.categories().stream()
+                    .filter(candidate -> candidate.id().equals(editingCategoryId)).findFirst().orElse(null);
+            ConfigOption<?> option = category == null ? null : flattenOptions(category.options(), true).stream()
+                    .filter(candidate -> candidate.id().equals(editingOptionId)).findFirst().orElse(null);
+            if (option instanceof ListOption<?> list) {
+                editingList = list;
+                editingListCategory = category;
+                listEditorPane = previousListEditorPane;
+            } else {
+                editingList = null;
+                editingListCategory = null;
+                listEditorPane = null;
+            }
+        } else {
+            editingList = null;
+            editingListCategory = null;
+            listEditorPane = null;
         }
         // Reapply the base theme before the selected screen's optional accent so switching from a
         // customized mod to a default-styled mod cannot leak the previous mod's colors.
@@ -166,11 +214,12 @@ public final class ModListScreen extends Screen {
                     CATEGORY_TAB_HORIZONTAL_PADDING,
                     CATEGORY_ARROW_SIZE,
                     CATEGORY_ARROW_GAP);
+            ensureActiveCategoryVisible();
             if (tabLayout.overflow()) {
                 addRenderableWidget(new CategoryScrollButton(mainX + 20, categoryTabsTop, -1));
                 addRenderableWidget(new CategoryScrollButton(mainX + mainWidth - 44, categoryTabsTop, 1));
             }
-            ConfigCategory category = selected.categories().get(Math.min(activeCategory, selected.categories().size() - 1));
+            ConfigCategory category = selected.categories().get(activeCategory);
             List<ConfigOption<?>> options = visibleOptions(category);
             renderedOptions = List.copyOf(options);
             renderedOptionIds = renderedOptions.stream().map(ConfigOption::id).toList();
@@ -180,23 +229,32 @@ public final class ModListScreen extends Screen {
                     Math.max(90, mainWidth - 60),
                     Math.max(90, mainWidth / 2 - 45),
                     DESCRIPTION_LINE_HEIGHT);
+            // Use the same row snapshot and range calculation as mouse scrolling so a replaced
+            // definition cannot leave the viewport below its new content.
+            scrollOffset = Math.max(0, Math.min(scrollOffset, maximumScrollOffset()));
             if (editingList != null) {
                 int paneX = mainX + 14;
                 int paneY = contentTop;
                 int paneWidth = mainWidth - 28;
                 int paneHeight = contentBottom - contentTop;
-                listEditorPane = new ListEditorPane(uiFont, editingList, editingListCategory,
-                        paneX, paneY, paneWidth, paneHeight,
-                        value -> {
-                            @SuppressWarnings("unchecked")
-                            List<Object> cast = (List<Object>) value;
-                            @SuppressWarnings({"rawtypes", "unchecked"})
-                            boolean success = ((ListOption) editingList).trySetDraftValue(cast);
-                            if (!success) {
-                                status = Component.translatable("moddeck.list.invalid_element");
-                                statusError = true;
-                            }
-                }, this::markDirty, this::stopListEditing);
+                if (listEditorPane == null) {
+                    listEditorPane = new ListEditorPane(uiFont, editingList, editingListCategory,
+                            paneX, paneY, paneWidth, paneHeight,
+                            value -> {
+                                @SuppressWarnings("unchecked")
+                                List<Object> cast = (List<Object>) value;
+                                @SuppressWarnings({"rawtypes", "unchecked"})
+                                boolean success = ((ListOption) editingList).trySetDraftValue(cast);
+                                if (!success) {
+                                    status = Component.translatable("moddeck.list.invalid_element");
+                                    statusError = true;
+                                }
+                    }, this::markDirty, this::stopListEditing);
+                } else {
+                    // Keep the editor's in-progress values while replacing its option references.
+                    listEditorPane.rebind(editingList, editingListCategory,
+                            paneX, paneY, paneWidth, paneHeight);
+                }
                 listEditorPane.refresh();
                 renderedOptionIds = List.of(editingList.id());
             } else {
@@ -225,6 +283,11 @@ public final class ModListScreen extends Screen {
                         widget.active = option.editable() && option.isEnabled();
                         if (widget instanceof ExpandableOptionWidget popup) {
                             popup.setPopupViewport(contentTop + 3, contentBottom - 3);
+                            if (sameModSelected && expandedOption != null
+                                    && expandedOption.categoryId().equals(category.id())
+                                    && expandedOption.optionId().equals(option.id())) {
+                                popup.setExpanded(true);
+                            }
                         }
                         addRenderableWidget(widget);
                         optionWidgets.put(widget, option);
@@ -416,8 +479,7 @@ public final class ModListScreen extends Screen {
         // drawing and widget placement use. Recomputing visibleOptions here would allow a
         // subcategory expansion or displayedWhen toggle to change the option count mid-frame,
         // making the maximum disagree with the actual rendered rows.
-        int contentHeight = renderedRowHeights.stream().mapToInt(Integer::intValue).sum() + 16;
-        int maximum = Math.max(0, contentHeight - (contentBottom - contentTop));
+        int maximum = maximumScrollOffset();
         int next = Math.max(0, Math.min(maximum, scrollOffset - (int) Math.round(scrollY * 26)));
         if (next == scrollOffset) return false;
         scrollOffset = next;
@@ -441,6 +503,17 @@ public final class ModListScreen extends Screen {
                 Component.translatable("moddeck.discard.message"),
                 Component.translatable("moddeck.discard.confirm"),
                 Component.translatable("moddeck.discard.cancel")));
+    }
+
+    /** Rebuilds this screen in place when it is still showing the requested mod. */
+    public boolean refreshIfShowing(String modId) {
+        if (!isShowing(modId)) return false;
+        rebuildWidgets();
+        return true;
+    }
+
+    private boolean isShowing(String modId) {
+        return selected != null && selected.modId().equals(modId);
     }
 
     @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
@@ -846,6 +919,23 @@ public final class ModListScreen extends Screen {
             }
         }
         return List.copyOf(flattened);
+    }
+
+    private int maximumScrollOffset() {
+        int contentHeight = renderedRowHeights.stream().mapToInt(Integer::intValue).sum() + 16;
+        return Math.max(0, contentHeight - (contentBottom - contentTop));
+    }
+
+    private OptionIdentity expandedOption() {
+        if (selected == null || selected.categories().isEmpty()) return null;
+        String categoryId = selected.categories()
+                .get(Math.max(0, Math.min(activeCategory, selected.categories().size() - 1))).id();
+        for (Map.Entry<AbstractWidget, ConfigOption<?>> entry : optionWidgets.entrySet()) {
+            if (entry.getKey() instanceof ExpandableOptionWidget popup && popup.isExpanded()) {
+                return new OptionIdentity(categoryId, entry.getValue().id());
+            }
+        }
+        return null;
     }
 
     private int visibleTabCount() {

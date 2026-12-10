@@ -87,6 +87,11 @@ public final class EnumSelectorWidget extends AbstractWidget implements Expandab
 
     @Override public boolean isExpanded() { return expanded; }
 
+    @Override public void setExpanded(boolean expanded) {
+        this.expanded = expanded;
+        if (!expanded) draggingScrollbar = false;
+    }
+
     @Override protected void updateWidgetNarration(NarrationElementOutput output) {
         defaultButtonNarrationText(output);
     }

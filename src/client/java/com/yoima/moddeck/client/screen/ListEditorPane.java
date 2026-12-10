@@ -42,18 +42,18 @@ public final class ListEditorPane {
     /** A row may exist before its text can be decoded into T; its prior value stays published. */
     private record PendingElement(String text, Object fallbackValue) {}
 
-    private final ListOption<?> option;
-    private final ConfigCategory category;
+    private ListOption<?> option;
+    private ConfigCategory category;
     private final Font font;
     private final Consumer<List<?>> onChanged;
     private final Runnable markDirty;
     private final Runnable onBack;
     private final List<Object> elements;
     private final List<AbstractWidget> widgets = new ArrayList<>();
-    private final int contentX;
-    private final int contentY;
-    private final int contentWidth;
-    private final int contentHeight;
+    private int contentX;
+    private int contentY;
+    private int contentWidth;
+    private int contentHeight;
     private int scrollOffset;
     private int draggedIndex = -1;
     private int dragMouseY;
@@ -85,6 +85,21 @@ public final class ListEditorPane {
     public ListOption<?> option() { return option; }
     public ConfigCategory category() { return category; }
     public List<AbstractWidget> widgets() { return widgets; }
+
+    void rebind(ListOption<?> option, ConfigCategory category,
+                int contentX, int contentY, int contentWidth, int contentHeight) {
+        this.option = option;
+        this.category = category;
+        this.contentX = contentX;
+        this.contentY = contentY;
+        this.contentWidth = contentWidth;
+        this.contentHeight = contentHeight;
+        scrollOffset = Math.min(scrollOffset,
+                Math.max(0, elements.size() * ROW_HEIGHT - viewportHeight()));
+        draggedIndex = -1;
+        dropIndex = -1;
+        dragMouseY = 0;
+    }
 
     public void refresh() {
         focusedWidget = null;
