@@ -21,9 +21,9 @@ public final class ButtonOptionWidget extends AbstractWidget {
         option.runAction();
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics,
-                                                        int mouseX, int mouseY, float delta) {
-        int fill = active && isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
+        int fill = active && (isHovered() || isFocused()) ? DeckTheme.FIELD_HOVER : DeckTheme.PANEL_RAISED;
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
                 DeckTheme.DIVIDER, fill);
         DeckTheme.centeredText(graphics, DeckFonts.ui(), getMessage(),

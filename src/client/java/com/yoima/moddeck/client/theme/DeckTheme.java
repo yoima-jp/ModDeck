@@ -2,9 +2,10 @@ package com.yoima.moddeck.client.theme;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /** Shared visual tokens derived from the Mod Deck reference design. */
@@ -49,6 +50,16 @@ public final class DeckTheme {
     }
 
     private DeckTheme() {}
+
+    /**
+     * AbstractWidget now reads the pointer from GuiGraphicsExtractor. Mod Deck renders its widgets
+     * on a scaled virtual canvas, so map that pointer back to widget coordinates before extracting
+     * hover and tooltip state.
+     */
+    public static boolean isPointerOver(AbstractWidget widget, GuiGraphicsExtractor graphics) {
+        return widget.isMouseOver(graphics.mouseX() / graphics.pose().m00(),
+                graphics.mouseY() / graphics.pose().m11());
+    }
 
     public static boolean isDark() {
         return dark;
@@ -138,7 +149,7 @@ public final class DeckTheme {
         } else {
             sprite = ROUNDED_SMALL;
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, color);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, color);
     }
 
     public static void border(GuiGraphicsExtractor graphics, int x, int y, int width, int height,

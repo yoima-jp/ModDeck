@@ -33,10 +33,10 @@ public final class ThemeSelectorWidget extends AbstractWidget implements Expanda
         return false;
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                                       float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                expanded || isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER,
+                expanded || isHovered() || isFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER,
                 DeckTheme.BACKGROUND_TOP);
         drawMode(graphics, DeckTheme.mode(), getX() + 7, getY() + 6, false);
         DeckIcons.draw(graphics, expanded ? DeckIcons.Icon.CHEVRON_UP : DeckIcons.Icon.CHEVRON_DOWN,

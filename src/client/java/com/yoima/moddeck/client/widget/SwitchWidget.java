@@ -24,9 +24,10 @@ public final class SwitchWidget extends AbstractWidget {
         if (option.trySetDraftValue(!option.draftValue())) onChanged.run();
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         int track = option.draftValue() ? DeckTheme.ACCENT_DARK : DeckTheme.FIELD;
-        if (isHoveredOrFocused()) track = option.draftValue() ? DeckTheme.ACCENT : DeckTheme.FIELD_HOVER;
+        if (isHovered() || isFocused()) track = option.draftValue() ? DeckTheme.ACCENT : DeckTheme.FIELD_HOVER;
         DeckTheme.roundedRect(graphics, getX(), getY(), getWidth(), getHeight(), 9, track);
         int knobX = option.draftValue() ? getX() + 19 : getX() + 3;
         DeckTheme.roundedRect(graphics, knobX, getY() + 3, 12, 12, 6,

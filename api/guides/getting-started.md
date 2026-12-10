@@ -8,7 +8,7 @@ environment:
   - common
 related_packages:
   - com.yoima.moddeck.api
-last_verified_commit: "4790b77de8b5c728d89099e1ac7637c4b99f1b29"
+last_verified_commit: "edb708c05258f218a05a9044b1fd63eda01a77e1"
 ---
 
 # Getting Started
@@ -30,12 +30,12 @@ Register a ModDeck config screen from your mod initializer so players can config
 
 ## Prerequisites
 
-- Minecraft Java Edition 26.3, Fabric Loader 0.19.5+, Fabric API 0.161.0+26.3, Java 25.
+- Minecraft Java Edition 26.4, Fabric Loader 0.20.1+, Fabric API 0.169.3+26.4, Java 25.
 - `moddeck` declared as a dependency in your `fabric.mod.json`.
 
 ## Add the dependency
 
-ModDeck is published on the Modrinth Maven repository. Add the repository and the artifact to your `build.gradle`. This is a non-obfuscated Fabric 26.3 project, so use the standard Gradle `implementation` configuration — never `modImplementation`.
+ModDeck is published on the Modrinth Maven repository. Add the repository and the artifact to your `build.gradle`. This is a non-obfuscated Fabric 26.4 project, so use the standard Gradle `implementation` configuration — never `modImplementation`.
 
 ```gradle
 repositories {
@@ -54,10 +54,10 @@ Then declare the dependency in `fabric.mod.json`:
 
 ```json
 "depends": {
-  "fabricloader": ">=0.19.5",
-  "minecraft": "~26.3",
+  "fabricloader": ">=0.20.1",
+  "minecraft": "~26.4",
   "java": ">=25",
-  "fabric-api": ">=0.161.0",
+  "fabric-api": ">=0.169.3",
   "moddeck": "*"
 }
 ```

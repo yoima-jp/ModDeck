@@ -64,7 +64,8 @@ public final class KeybindWidget extends AbstractWidget {
         }
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
                 listening ? DeckTheme.ACCENT : DeckTheme.DIVIDER, DeckTheme.FIELD);
         Component value = listening ? listeningPrompt()

@@ -362,7 +362,7 @@ public final class ListEditorPane {
 
         for (AbstractWidget child : widgets) {
             if (child instanceof Renderable renderable) {
-                renderable.extractRenderState(graphics, mouseX, mouseY, delta);
+                renderable.extractRenderState(graphics);
             }
         }
         for (AbstractWidget child : widgets) {
@@ -389,7 +389,7 @@ public final class ListEditorPane {
         }
         // Value widgets come after handle/delete so those hot zones win when overlapping.
         for (AbstractWidget child : widgets) {
-            if (child.active && child.visible && child.isMouseOver(mouseX, mouseY)
+            if (child.active && child.isVisible() && child.isMouseOver(mouseX, mouseY)
                     && child.mouseClicked(event, doubleClick)) {
                 focusWidget(child);
                 return true;
@@ -437,7 +437,7 @@ public final class ListEditorPane {
             return true;
         }
         for (AbstractWidget child : widgets) {
-            if (child.active && child.visible && child.isMouseOver(event.x(), event.y())
+            if (child.active && child.isVisible() && child.isMouseOver(event.x(), event.y())
                     && child.mouseDragged(event, dragX, dragY)) return true;
         }
         return false;

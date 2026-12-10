@@ -268,7 +268,7 @@ public final class ModListScreen extends Screen {
         addRenderableWidget(new ThemeSelectorWidget(uiWidth - 148, 8, 100, this::changeTheme));
     }
 
-    @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractBackground(GuiGraphicsExtractor graphics) {
         // The shell is deliberately not mod-customizable: the recognizable Mod Deck workspace is
         // part of navigation consistency, while per-mod accent and save policy remain safe options.
         graphics.fill(0, 0, uiWidth, uiHeight, DeckTheme.BACKGROUND);
@@ -293,20 +293,21 @@ public final class ModListScreen extends Screen {
         drawSelectedSidebarBackground(graphics);
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Drawing static layers first allows expanded selectors to render above every row label.
-        int virtualMouseX = Math.round(mouseX / uiScale);
-        int virtualMouseY = Math.round(mouseY / uiScale);
+        float delta = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        int virtualMouseX = Math.round(graphics.mouseX() / uiScale);
+        int virtualMouseY = Math.round(graphics.mouseY() / uiScale);
         graphics.pose().pushMatrix();
         graphics.pose().scale(uiScale, uiScale);
-        extractBackground(graphics, virtualMouseX, virtualMouseY, delta);
+        extractBackground(graphics);
         drawStaticContent(graphics, virtualMouseX, virtualMouseY);
         if (listEditorPane != null) {
             listEditorPane.render(graphics, virtualMouseX, virtualMouseY, delta);
         }
         for (var child : children()) {
             if (child instanceof Renderable renderable) {
-                renderable.extractRenderState(graphics, virtualMouseX, virtualMouseY, delta);
+                renderable.extractRenderState(graphics);
             }
         }
         // Popup menus must be rendered after ordinary widgets. Otherwise controls from later rows
@@ -665,7 +666,7 @@ public final class ModListScreen extends Screen {
         if (hoveredOption == null || children().stream().anyMatch(child ->
                 child instanceof ExpandableOptionWidget popup && popup.isExpanded())) return;
         if (children().stream().anyMatch(child -> child instanceof AbstractWidget widget
-                && widget.visible && widget.isMouseOver(mouseX, mouseY))) return;
+                && widget.isVisible() && widget.isMouseOver(mouseX, mouseY))) return;
         int maximumTextWidth = Math.min(210, Math.max(120, mainWidth / 3));
         List<FormattedCharSequence> lines = hoveredOption.tooltips().stream()
                 .flatMap(text -> uiFont.split(text.component(), maximumTextWidth).stream()).toList();
@@ -945,7 +946,7 @@ public final class ModListScreen extends Screen {
         if (optionSearchField == null) return;
         boolean themeExpanded = children().stream().anyMatch(child ->
                 child instanceof ThemeSelectorWidget theme && theme.isExpanded());
-        optionSearchField.visible = !themeExpanded;
+        optionSearchField.setVisible(!themeExpanded);
         optionSearchField.active = !themeExpanded;
         if (themeExpanded && getFocused() == optionSearchField) {
             optionSearchField.setFocused(false);
@@ -972,9 +973,10 @@ public final class ModListScreen extends Screen {
             firstVisibleCategory = Math.max(0, Math.min(maximum, firstVisibleCategory + direction));
             requestWidgetRebuild();
         }
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            isHovered = DeckTheme.isPointerOver(this, graphics);
             DeckTheme.roundedRect(graphics, getX(), getY(), CATEGORY_ARROW_SIZE, CATEGORY_ARROW_SIZE,
-                    5, isHoveredOrFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD);
+                    5, isHovered() || isFocused() ? DeckTheme.FIELD_HOVER : DeckTheme.FIELD);
             DeckIcons.draw(graphics, direction < 0 ? DeckIcons.Icon.CHEVRON_LEFT : DeckIcons.Icon.CHEVRON_RIGHT,
                     getX() + 4, getY() + 4, 16, DeckTheme.TEXT);
         }

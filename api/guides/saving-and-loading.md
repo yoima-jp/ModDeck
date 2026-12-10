@@ -9,7 +9,7 @@ environment:
 related_packages:
   - com.yoima.moddeck.api.storage
   - com.yoima.moddeck.storage
-last_verified_commit: "4790b77de8b5c728d89099e1ac7637c4b99f1b29"
+last_verified_commit: "edb708c05258f218a05a9044b1fd63eda01a77e1"
 ---
 
 # Saving and Loading
@@ -277,7 +277,7 @@ public final class MyModInitializer implements ModInitializer {
 }
 ```
 
-Minecraft 26.3 supplies Gson on the mod compile and runtime classpaths used by this project.
+Minecraft 26.4 supplies Gson on the mod compile and runtime classpaths used by this project.
 
 ## How it works
 

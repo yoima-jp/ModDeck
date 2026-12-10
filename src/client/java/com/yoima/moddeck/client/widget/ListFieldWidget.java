@@ -32,9 +32,10 @@ public final class ListFieldWidget<T> extends AbstractWidget {
         }
     }
 
-    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         DeckTheme.border(graphics, getX(), getY(), getWidth(), getHeight(), 5,
-                isHoveredOrFocused() ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
+                (isHovered() || isFocused()) ? DeckTheme.ACCENT_DARK : DeckTheme.DIVIDER, DeckTheme.FIELD);
         String summary = Component.translatable("moddeck.list.summary", option.draftValue().size()).getString();
         graphics.text(DeckFonts.ui(), summary, getX() + 11, getY() + 10, DeckTheme.TEXT, false);
         graphics.text(DeckFonts.ui(), "›", getX() + getWidth() - 16, getY() + 9, DeckTheme.TEXT_SECONDARY, false);

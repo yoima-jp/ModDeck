@@ -50,7 +50,8 @@ public final class SliderWidget extends AbstractSliderButton {
         updateMessage();
     }
 
-    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        isHovered = DeckTheme.isPointerOver(this, graphics);
         int trackX = getX();
         int trackWidth = trackWidth();
         int trackY = getY() + 7;
